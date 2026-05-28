@@ -66,7 +66,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#1e3a8a" />
         <link rel="alternate" hrefLang="es-ES" href="https://blue-moon-snowy.vercel.app" />
 
-        {/* Schema Markup - Organization */}
+        {/* Schema Markup - LocalBusiness */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
@@ -76,22 +76,33 @@ export default function RootLayout({
             "description": "Estudio profesional de perforaciones corporales con más de 10 años de experiencia",
             "url": "https://blue-moon-snowy.vercel.app",
             "telephone": "+53 58951203",
-            // "email": "info@bluemoonstudio.com",
-            // "address": {
-            //   "@type": "PostalAddress",
-            //   "streetAddress": "Calzada del cerro / monasterio y Churruca, #2061",
-            //   "addressLocality": "Las Católicas",
-            //   "postalCode": "",
-            //   "addressCountry": "CU"
-            // },
+
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "Cerro , Ciudad Habana",
+              "addressLocality": "Ciudad Habana",
+              "postalCode": "",
+              "addressCountry": "CU"
+            },
             "priceRange": "$$",
-            "ratingValue": 4.8,
-            "reviewCount": 500,
             "aggregateRating": {
               "@type": "AggregateRating",
               "ratingValue": "4.8",
               "reviewCount": "500"
-            }
+            },
+            "openingHoursSpecification": [
+              {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+                "opens": "10:00",
+                "closes": "17:00"
+              }
+            ],
+            "sameAs": [
+              "https://www.facebook.com/piercing.lisandro",
+              "https://www.instagram.com/piercing_lisandro/",
+              "https://wa.me/5358951203"
+            ]
           })
         }} />
 
@@ -103,10 +114,27 @@ export default function RootLayout({
             "name": "Blue Moon Studio",
             "url": "https://blue-moon-snowy.vercel.app",
             "logo": "https://blue-moon-snowy.vercel.app/logo.png",
+            "image": "https://blue-moon-snowy.vercel.app/og-image.jpg",
             "sameAs": [
-              "https://www.facebook.com/bluemoonstudio",
-              "https://www.instagram.com/bluemoonstudio",
-              "https://wa.me/5858951203"
+              "https://www.facebook.com/piercing.lisandro",
+              "https://www.instagram.com/piercing_lisandro/",
+              "https://wa.me/5358951203"
+            ]
+          })
+        }} />
+
+        {/* Schema Markup - BreadcrumbList */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Inicio",
+                "item": "https://blue-moon-snowy.vercel.app"
+              }
             ]
           })
         }} />
