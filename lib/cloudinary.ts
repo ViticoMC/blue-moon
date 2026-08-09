@@ -48,6 +48,18 @@ export const uploadToCloudinary = async (
 }
 
 
+// Extrae el public_id de una URL de Cloudinary (conservando subcarpetas)
+export const publicIdFromUrl = (url: string): string | null => {
+  try {
+    const clean = url.split("?")[0]
+    const match = clean.match(/\/image\/upload\/(?:v\d+\/)?(.+)\.\w+$/)
+    if (!match) return null
+    return match[1]
+  } catch {
+    return null
+  }
+}
+
 // Función para eliminar imágenes de Cloudinary
 export const deleteFromCloudinary = async (publicId: string): Promise<boolean> => {
   try {

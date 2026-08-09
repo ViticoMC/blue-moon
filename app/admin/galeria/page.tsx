@@ -20,7 +20,7 @@ import Link from "next/link";
 import { ImageModal } from "@/components/image-modal";
 import { checkSession } from "@/lib/check-session";
 import { ImageUpload } from "@/components/image-upload";
-import { CloudinaryUploadResult, deleteFromCloudinary } from "@/lib/cloudinary";
+import { CloudinaryUploadResult, deleteFromCloudinary, publicIdFromUrl } from "@/lib/cloudinary";
 import { Textarea } from "@/components/ui/textarea";
 
 interface GalleryItem {
@@ -123,9 +123,9 @@ export default function GalleryPage() {
       try {
                  // Eliminar imagen de Cloudinary si existe
                  if (item.img_url && item.img_url.includes("cloudinary")) {
-                   const publicId = item.img_url.split("/").pop()?.split(".")[0]
+                   const publicId = publicIdFromUrl(item.img_url)
                    if (publicId) {
-                     await deleteFromCloudinary(`blue-moon-studio/gallery/${publicId}`)
+                     await deleteFromCloudinary(publicId)
                    }
                  }
          

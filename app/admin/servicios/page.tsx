@@ -14,7 +14,7 @@ import { Trash2, Edit, Plus, ArrowLeft, CheckCircle } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
 import { ImageUpload } from "@/components/image-upload"
-import { deleteFromCloudinary, type CloudinaryUploadResult } from "@/lib/cloudinary"
+import { deleteFromCloudinary, publicIdFromUrl, type CloudinaryUploadResult } from "@/lib/cloudinary"
 import { checkSession } from "@/lib/check-session"
 
 interface Service {
@@ -133,9 +133,9 @@ export default function ServicesPage() {
       try {
         // Eliminar imagen de Cloudinary si existe
         if (service.img_url && service.img_url.includes("cloudinary")) {
-          const publicId = service.img_url.split("/").pop()?.split(".")[0]
+          const publicId = publicIdFromUrl(service.img_url)
           if (publicId) {
-            await deleteFromCloudinary(`blue-moon-studio/services/${publicId}`)
+            await deleteFromCloudinary(publicId)
           }
         }
 

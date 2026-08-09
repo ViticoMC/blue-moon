@@ -29,7 +29,7 @@ import Image from "next/image";
 import { checkSession } from "@/lib/check-session";
 import { set } from "react-hook-form";
 import { ImageUpload } from "@/components/image-upload";
-import { CloudinaryUploadResult, deleteFromCloudinary } from "@/lib/cloudinary";
+import { CloudinaryUploadResult, deleteFromCloudinary, publicIdFromUrl } from "@/lib/cloudinary";
 
 interface Product {
   id: number;
@@ -144,9 +144,9 @@ export default function ProductsPage() {
          try {
            // Eliminar imagen de Cloudinary si existe
            if (product.img_url && product.img_url.includes("cloudinary")) {
-             const publicId = product.img_url.split("/").pop()?.split(".")[0]
+             const publicId = publicIdFromUrl(product.img_url)
              if (publicId) {
-               await deleteFromCloudinary(`blue-moon-studio/products/${publicId}`)
+               await deleteFromCloudinary(publicId)
              }
            }
    
