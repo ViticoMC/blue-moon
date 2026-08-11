@@ -282,12 +282,12 @@ export default function GalleryPage() {
               />
 
               {item.description && (
-                <div className="absolute inset-0 bg-zinc-950/80 backdrop-blur-sm text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 p-4 text-sm flex items-center justify-center text-center">
+                <div className="pointer-events-none absolute inset-0 bg-zinc-950/80 backdrop-blur-sm text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300 p-4 text-sm flex items-center justify-center text-center">
                   {item.description}
                 </div>
               )}
 
-              <div className="absolute bottom-2 left-2 bg-zinc-950/80 border border-white/10 text-zinc-300 px-2.5 py-1 rounded-full text-xs flex items-center gap-1.5">
+              <div className="pointer-events-none absolute bottom-2 left-2 bg-zinc-950/80 border border-white/10 text-zinc-300 px-2.5 py-1 rounded-full text-xs flex items-center gap-1.5">
                 <CalendarBlank className="w-3 h-3 text-amber-400" weight="fill" />
                 {new Date(item.fecha).toLocaleDateString()}
               </div>
