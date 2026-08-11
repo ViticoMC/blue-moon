@@ -1,14 +1,9 @@
 "use client"
-import { useState, useEffect } from "react";
-import Image from "next/image";
-import {
-  FadeInOnScroll,
-  SlideInFromRight,
-} from "@/components/scroll-animations";
-
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-
+import { useState, useEffect } from "react"
+import Image from "next/image"
+import { FadeInOnScroll, ScaleInOnScroll } from "@/components/scroll-animations"
+import { Sparkle } from "@phosphor-icons/react"
+import { getOptimizedImageUrlFromUrl } from "@/lib/cloudinary"
 
 interface Product {
   id: number;
@@ -17,6 +12,17 @@ interface Product {
   price: number;
   img_url?: string;
   material: string;
+}
+
+const materialColors: Record<string, string> = {
+  "Titanio": "bg-zinc-700 text-zinc-200",
+  "Acero Quirurgico": "bg-slate-700 text-slate-200",
+  "Oro 14k": "bg-amber-500/20 text-amber-300 border-amber-500/30",
+  "Oro 18k": "bg-amber-500/20 text-amber-300 border-amber-500/30",
+  "Oro Rosa 14k": "bg-rose-500/20 text-rose-300 border-rose-500/30",
+  "Plata 925": "bg-gray-600 text-gray-200",
+  "Niobio": "bg-cyan-500/20 text-cyan-300 border-cyan-500/30",
+  "Titanio con Cristal": "bg-violet-500/20 text-violet-300 border-violet-500/30",
 }
 
 export default function ProductSection() {
@@ -44,58 +50,81 @@ export default function ProductSection() {
     }
   }
 
-  
   return (
-     <section className="py-20 bg-white/95 backdrop-blur-sm" id="productos">
-            <div className="container mx-auto px-4">
-              <FadeInOnScroll>
-                <h2 className="text-5xl font-bold text-center mb-16 text-gray-800">
-                  Nuestros Productos
-                </h2>
-              </FadeInOnScroll>
-    
-              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-                {products.map((product, index) => (
-                  <SlideInFromRight
-                    key={product.id}
-                    className={`delay-${index * 100}`}
-                  >
-                    <Card className="hover:shadow-xl transition-all duration-300 hover:scale-105">
-                      <CardContent className="p-4">
-                        {product.img_url && (
-                          <Image
-                            src={product.img_url || "/placeholder.svg"}
-                            alt={product.nombre}
-                            width={200}
-                            height={200}
-                            className="w-full h-40 object-cover rounded-lg mb-3"
-                          />
-                        )}
-                        <h3 className="font-semibold text-gray-800 mb-2">
-                          {product.nombre}
-                        </h3>
-                        <Badge className="mb-2 bg-gray-600">
-                          {product.material}
-                        </Badge>
-                        <p className="text-sm text-gray-600 mb-3">
-                          {product.descripcion}
-                        </p>
-                        <div className="text-lg font-bold text-blue-600">
-                          ${product.price}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </SlideInFromRight>
-                ))}
-              </div>
-    
-              {products.length === 0 && (
-                <div className="text-center text-gray-600">
-                  <p className="text-xl">No hay productos disponibles</p>
-                 
+    <section className="relative py-24 md:py-36 overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-b from-zinc-950 via-zinc-900/20 to-zinc-950" />
+      <div className="absolute top-1/3 left-0 w-[300px] h-[300px] rounded-full bg-amber-500/5 blur-[100px]" />
+
+      <div className="relative container mx-auto px-4">
+        <FadeInOnScroll>
+          <div className="flex items-center gap-3 justify-center mb-4">
+            <Sparkle className="w-5 h-5 text-amber-400" weight="fill" />
+            <span className="text-sm tracking-widest uppercase text-zinc-500">Productos</span>
+          </div>
+          <h2 className="section-title text-center mb-4">
+            Nuestros <span className="gradient-text">Productos</span>
+          </h2>
+          <p className="section-subtitle text-center mx-auto mb-16">
+            Joyería de la más alta calidad para tu piercing
+          </p>
+        </FadeInOnScroll>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {products.map((product, index) => (
+            <ScaleInOnScroll
+              key={product.id}
+              delay={index * 0.06}
+            >
+              <div className="rounded-[1.75rem] bg-white/[0.02] border border-white/[0.06] p-1.5">
+                <div className="group relative overflow-hidden rounded-[calc(1.75rem-0.375rem)] bg-zinc-900/60 border border-white/[0.06] transition-all duration-500 hover:border-violet-500/30">
+                {product.img_url && (
+                  <div className="relative h-44 overflow-hidden">
+                    <Image
+                      src={getOptimizedImageUrlFromUrl(product.img_url, { width: 400, height: 352, crop: "fill" })}
+                      alt={product.nombre}
+                      width={200}
+                      height={200}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-900/60 via-transparent to-transparent" />
+                  </div>
+                )}
+                <div className="p-4">
+                  <h3 className="font-semibold text-white mb-2">{product.nombre}</h3>
+                  <span className={`inline-block text-xs px-2 py-0.5 rounded-full border ${materialColors[product.material] || "bg-zinc-700 text-zinc-300"} mb-2`}>
+                    {product.material}
+                  </span>
+                  <p className="text-sm text-zinc-400 mb-3 leading-relaxed">{product.description}</p>
+                  <div className="text-lg font-bold gradient-text">${product.price}</div>
                 </div>
-              )}
-            </div>
-          </section>
+                </div>
+              </div>
+            </ScaleInOnScroll>
+          ))}
+        </div>
+
+        {products.length === 0 && !loading && (
+          <div className="text-center text-zinc-500 py-16">
+            <p className="text-xl">No hay productos disponibles</p>
+          </div>
+        )}
+
+        {loading && (
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="glass-card p-4 animate-pulse">
+                <div className="h-44 bg-zinc-800 rounded-lg mb-3" />
+                <div className="h-5 bg-zinc-800 rounded w-3/4 mb-2" />
+                <div className="h-3 bg-zinc-800 rounded w-1/2 mb-3" />
+                <div className="h-4 bg-zinc-800 rounded w-1/3" />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
   )
 }

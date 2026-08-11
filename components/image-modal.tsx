@@ -1,7 +1,10 @@
 "use client"
 
-import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog"
 import Image from "next/image"
+import { lazy, Suspense } from "react"
+import * as DialogPrimitive from "@radix-ui/react-dialog"
+
+const ImageModalContent = lazy(() => import("@/components/image-modal-content"))
 
 interface ImageModalProps {
   src: string
@@ -11,8 +14,8 @@ interface ImageModalProps {
 
 export function ImageModal({ src, alt, className = "" }: ImageModalProps) {
   return (
-    <Dialog>
-      <DialogTrigger asChild>
+    <DialogPrimitive.Root>
+      <DialogPrimitive.Trigger asChild>
         <Image
           src={src || "/placeholder.svg"}
           alt={alt}
@@ -20,20 +23,10 @@ export function ImageModal({ src, alt, className = "" }: ImageModalProps) {
           height={400}
           className={`cursor-pointer hover:opacity-90 transition-all duration-300 rounded-lg hover:scale-[1.02] ${className}`}
         />
-      </DialogTrigger>
-      <DialogContent className="max-w-[95vw] md:max-w-4xl p-0 border-none bg-transparent shadow-none flex items-center justify-center">
-        <DialogTitle className="sr-only">{alt}</DialogTitle>
-        <div className="relative w-full h-[85vh] flex items-center justify-center">
-          <Image
-            src={src || "/placeholder.svg"}
-            alt={alt}
-            fill
-            className="object-cover"
-            priority
-            sizes="(max-width: 768px) 95vw, 80vw"
-          />
-        </div>
-      </DialogContent>
-    </Dialog>
+      </DialogPrimitive.Trigger>
+      <Suspense fallback={null}>
+        <ImageModalContent src={src} alt={alt} />
+      </Suspense>
+    </DialogPrimitive.Root>
   )
 }

@@ -1,12 +1,10 @@
 "use client"
 
-import Image from "next/image";
-import {
-  FadeInOnScroll,
-  SlideInFromLeft,
-} from "@/components/scroll-animations";
-import { Card, CardContent } from "@/components/ui/card";
-import { useEffect, useState } from "react";
+import Image from "next/image"
+import { FadeInOnScroll, ScaleInOnScroll } from "@/components/scroll-animations"
+import { useEffect, useState } from "react"
+import { Sparkle } from "@phosphor-icons/react"
+import { getOptimizedImageUrlFromUrl } from "@/lib/cloudinary"
 
 interface Service {
   id: number
@@ -16,12 +14,10 @@ interface Service {
   img_url?: string
 }
 
-
 export default function ServicesSection() {
     const [ services, setServices ] = useState<Service[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState("")
-    const [success, setSuccess] = useState("")
 
     useEffect(() => {
       fetchServices()
@@ -43,53 +39,82 @@ export default function ServicesSection() {
     }
   }
 
-  
   return (
-     <section className="py-20 bg-gradient-to-br from-blue-900/20 to-cyan-900/20 backdrop-blur-sm" id="servicios">
-            <div className="container mx-auto px-4">
-              <FadeInOnScroll>
-                <h2 className="text-5xl font-bold text-center mb-16 text-white">
-                  Nuestros Servicios
-                </h2>
-              </FadeInOnScroll>
-    
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {services.map((service, index) => (
-                  <SlideInFromLeft
-                    key={service.id}
-                    className={`delay-${index * 100}`}
-                  >
-                    <Card className="bg-white/90 backdrop-blur-sm hover:bg-white transition-all duration-300 hover:scale-105 hover:shadow-2xl">
-                      <CardContent className="p-6">
-                        {service.img_url && (
-                          <Image
-                            src={service.img_url || "/placeholder.svg"}
-                            alt={service.name}
-                            width={400}
-                            height={250}
-                            className="w-full h-48 object-cover rounded-lg mb-4"
-                          />
-                        )}
-                        <div className="flex justify-between items-start mb-3">
-                          <h3 className="text-xl font-semibold text-gray-800">
-                            {service.name}
-                          </h3>
-                        </div>
-                        <p className="text-gray-600 mb-4">{service.description}</p>
-                        <div className="text-2xl font-bold text-blue-600">
-                          ${service.price}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </SlideInFromLeft>
-                ))}
-              </div>
-    
-              {services.length === 0 && (
-                <div className="text-center text-white">
-                  <p className="text-xl">No hay servicios disponibles</p>
+    <section className="relative py-24 md:py-36 overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-b from-zinc-950 via-zinc-900/30 to-zinc-950" />
+      <div className="absolute top-1/2 right-0 w-[400px] h-[400px] rounded-full bg-violet-600/5 blur-[100px]" />
+
+      <div className="relative container mx-auto px-4">
+        <FadeInOnScroll>
+          <div className="flex items-center gap-3 justify-center mb-4">
+            <Sparkle className="w-5 h-5 text-violet-400" weight="fill" />
+            <span className="text-sm tracking-widest uppercase text-zinc-500">Servicios</span>
+          </div>
+          <h2 className="section-title text-center mb-4">
+            Nuestros <span className="gradient-text">Servicios</span>
+          </h2>
+          <p className="section-subtitle text-center mx-auto mb-16">
+            Perforaciones profesionales con los más altos estándares de calidad
+          </p>
+        </FadeInOnScroll>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {services.map((service, index) => (
+            <ScaleInOnScroll
+              key={service.id}
+              delay={index * 0.08}
+            >
+              <div className="rounded-[1.75rem] bg-white/[0.02] border border-white/[0.06] p-1.5">
+                <div className="group relative overflow-hidden rounded-[calc(1.75rem-0.375rem)] bg-zinc-900/60 border border-white/[0.06] transition-all duration-500 hover:border-violet-500/30">
+                {service.img_url && (
+                  <div className="relative h-48 overflow-hidden">
+                    <Image
+                      src={getOptimizedImageUrlFromUrl(service.img_url, { width: 480, height: 288, crop: "fill" })}
+                      alt={service.name}
+                      width={400}
+                      height={250}
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-900/80 via-transparent to-transparent" />
+                  </div>
+                )}
+                <div className="p-6">
+                  <h3 className="text-xl font-semibold text-white mb-2">
+                    {service.name}
+                  </h3>
+                  <p className="text-zinc-400 mb-4 text-sm leading-relaxed">{service.description}</p>
+                  <div className="text-2xl font-bold gradient-text">
+                    ${service.price}
+                  </div>
                 </div>
-              )}
-            </div>
-          </section>
-  )}
+                </div>
+              </div>
+            </ScaleInOnScroll>
+          ))}
+        </div>
+
+        {services.length === 0 && !loading && (
+          <div className="text-center text-zinc-500 py-16">
+            <p className="text-xl">No hay servicios disponibles</p>
+          </div>
+        )}
+
+        {loading && (
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="glass-card p-6 animate-pulse">
+                <div className="h-48 bg-zinc-800 rounded-lg mb-4" />
+                <div className="h-6 bg-zinc-800 rounded w-3/4 mb-3" />
+                <div className="h-4 bg-zinc-800 rounded w-full mb-2" />
+                <div className="h-4 bg-zinc-800 rounded w-1/2" />
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}

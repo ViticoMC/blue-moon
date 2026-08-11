@@ -83,6 +83,22 @@ export const deleteFromCloudinary = async (publicId: string): Promise<boolean> =
   }
 }
 
+// Función para generar URLs optimizadas de Cloudinary a partir de una URL completa
+export const getOptimizedImageUrlFromUrl = (
+  url: string,
+  options: {
+    width?: number
+    height?: number
+    quality?: string
+    format?: string
+    crop?: string
+  } = {},
+): string => {
+  const publicId = publicIdFromUrl(url)
+  if (!publicId) return url
+  return getOptimizedImageUrl(publicId, options)
+}
+
 // Función para generar URLs optimizadas de Cloudinary
 export const getOptimizedImageUrl = (
   publicId: string,

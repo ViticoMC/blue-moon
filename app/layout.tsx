@@ -1,53 +1,13 @@
 import type { Metadata } from 'next'
+import { GeistSans, GeistMono } from 'geist/font'
 import './globals.css'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://blue-moon-snowy.vercel.app'),
-  title: 'Blue Moon Studio - Perforaciones Corporales Profesionales',
-  description: 'Estudio profesional de perforaciones corporales con más de 10 años de experiencia. Máximos estándares de higiene y seguridad. Ubicado en la ciudad.',
-  keywords: ['piercing', 'perforaciones corporales', 'body art', 'estudio piercing', 'joyería corporal'],
-  authors: [{ name: 'Blue Moon Studio' }],
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-snippet': -1,
-      'max-image-preview': 'large',
-      'max-video-preview': -1,
-    },
-  },
-  openGraph: {
-    type: 'website',
-    locale: 'es_ES',
-    url: 'https://blue-moon-snowy.vercel.app',
-    siteName: 'Blue Moon Studio',
-    title: 'Blue Moon Studio - Perforaciones Corporales Profesionales',
-    description: 'Estudio profesional de perforaciones corporales con los más altos estándares de calidad y seguridad.',
-    images: [
-      {
-        url: 'https://blue-moon-snowy.vercel.app/og-image.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Blue Moon Studio',
-        type: 'image/jpeg',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Blue Moon Studio - Perforaciones Corporales Profesionales',
-    description: 'Estudio profesional de perforaciones corporales con máximos estándares de seguridad.',
-    images: ['https://blue-moon-snowy.vercel.app/og-image.jpg'],
-    creator: '@bluemoonstudio',
-  },
-  alternates: {
-    canonical: 'https://blue-moon-snowy.vercel.app',
+  title: {
+    default: 'Blue Moon Studio',
+    template: '%s | Blue Moon Studio',
   },
 }
-
-
 
 export default function RootLayout({
   children,
@@ -55,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es">
+    <html lang="es" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <head>
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
@@ -63,8 +23,7 @@ export default function RootLayout({
         <link rel="manifest" href="/site.webmanifest" />
         <meta name="google-site-verification" content="CiX_NM8s5PFxOHH1Vx0GcxfUlq9fgSPWUg4Kr6gjVyY" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#1e3a8a" />
-        <link rel="alternate" hrefLang="es-ES" href="https://blue-moon-snowy.vercel.app" />
+        <meta name="theme-color" content="#0a0a0a" />
 
         {/* Schema Markup - LocalBusiness */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{
@@ -140,7 +99,9 @@ export default function RootLayout({
         }} />
       </head>
 
-      <body>{children}</body>
+      <body className="font-sans antialiased">
+        {children}
+      </body>
     </html>
   )
 }

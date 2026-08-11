@@ -1,85 +1,70 @@
 "use client"
 
 import type React from "react"
-import { useEffect, useRef } from "react"
+import { m, useReducedMotion } from "motion/react"
 
-export function FadeInOnScroll({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null)
+interface Props {
+  children: React.ReactNode
+  className?: string
+  delay?: number
+}
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("animate-fade-in")
-        }
-      },
-      { threshold: 0.1 },
-    )
-
-    if (ref.current) {
-      observer.observe(ref.current)
-    }
-
-    return () => observer.disconnect()
-  }, [])
-
+export function FadeInOnScroll({ children, className = "", delay = 0 }: Props) {
+  const reduce = useReducedMotion()
   return (
-    <div ref={ref} className={`opacity-0 transition-all duration-1000 ${className}`}>
+    <m.div
+      initial={reduce ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}
+      className={className}
+    >
       {children}
-    </div>
+    </m.div>
   )
 }
 
-export function SlideInFromLeft({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("animate-slide-in-left")
-        }
-      },
-      { threshold: 0.1 },
-    )
-
-    if (ref.current) {
-      observer.observe(ref.current)
-    }
-
-    return () => observer.disconnect()
-  }, [])
-
+export function SlideInFromLeft({ children, className = "", delay = 0 }: Props) {
+  const reduce = useReducedMotion()
   return (
-    <div ref={ref} className={`opacity-0 -translate-x-10 transition-all duration-1000 ${className}`}>
+    <m.div
+      initial={reduce ? false : { opacity: 0, x: -40 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}
+      className={className}
+    >
       {children}
-    </div>
+    </m.div>
   )
 }
 
-export function SlideInFromRight({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("animate-slide-in-right")
-        }
-      },
-      { threshold: 0.1 },
-    )
-
-    if (ref.current) {
-      observer.observe(ref.current)
-    }
-
-    return () => observer.disconnect()
-  }, [])
-
+export function SlideInFromRight({ children, className = "", delay = 0 }: Props) {
+  const reduce = useReducedMotion()
   return (
-    <div ref={ref} className={`opacity-0 translate-x-10 transition-all duration-1000 ${className}`}>
+    <m.div
+      initial={reduce ? false : { opacity: 0, x: 40 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.7, delay, ease: [0.16, 1, 0.3, 1] }}
+      className={className}
+    >
       {children}
-    </div>
+    </m.div>
+  )
+}
+
+export function ScaleInOnScroll({ children, className = "", delay = 0 }: Props) {
+  const reduce = useReducedMotion()
+  return (
+    <m.div
+      initial={reduce ? false : { opacity: 0, scale: 0.9 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.6, delay, ease: [0.16, 1, 0.3, 1] }}
+      className={className}
+    >
+      {children}
+    </m.div>
   )
 }

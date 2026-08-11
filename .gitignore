@@ -28,3 +28,7 @@ next-env.d.ts
 
 #Agents skills
 .agents
+.opencode
+
+# playwright tool output
+.playwright-mcp

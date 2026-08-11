@@ -6,7 +6,7 @@ import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Upload, X, CheckCircle, AlertCircle } from "lucide-react"
+import { Upload, X } from "@phosphor-icons/react"
 import Image from "next/image"
 import { uploadToCloudinary, validateImageFile, type CloudinaryUploadResult } from "@/lib/cloudinary"
 
@@ -112,14 +112,18 @@ export function ImageUpload({
 
   return (
     <div className={`space-y-4 ${className}`}>
-      <Label>Imagen</Label>
+      <Label className="text-zinc-300">Imagen</Label>
 
       {/* Área de subida */}
       <div
         className={`
-          relative border-2 border-dashed rounded-lg p-6 text-center transition-colors
-          ${dragActive ? "border-blue-500 bg-blue-50" : "border-gray-300"}
-          ${uploading ? "pointer-events-none opacity-50" : "hover:border-gray-400"}
+          relative border-2 border-dashed rounded-xl p-6 text-center transition-all duration-300
+          ${
+            dragActive
+              ? "border-violet-500/60 bg-violet-500/[0.06]"
+              : "border-white/[0.12] hover:border-white/[0.2]"
+          }
+          ${uploading ? "pointer-events-none opacity-60" : ""}
         `}
         onDragEnter={handleDrag}
         onDragLeave={handleDrag}
@@ -133,14 +137,14 @@ export function ImageUpload({
               alt="Preview"
               width={200}
               height={200}
-              className="mx-auto rounded-lg object-cover max-h-48"
+              className="mx-auto rounded-xl object-cover max-h-48"
             />
             {!uploading && (
               <Button
                 type="button"
                 variant="destructive"
                 size="sm"
-                className="absolute top-2 right-2"
+                className="absolute top-2 right-2 h-8 w-8 p-0 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20"
                 onClick={clearPreview}
               >
                 <X className="w-4 h-4" />
@@ -148,11 +152,13 @@ export function ImageUpload({
             )}
           </div>
         ) : (
-          <div className="space-y-4">
-            <Upload className="w-12 h-12 mx-auto text-gray-400" />
+          <div className="space-y-4 py-2">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center">
+              <Upload className="w-6 h-6 text-violet-400" />
+            </div>
             <div>
-              <p className="text-lg font-medium">Arrastra una imagen aquí</p>
-              <p className="text-sm text-gray-500">o haz clic para seleccionar</p>
+              <p className="text-white font-medium">Arrastra una imagen aquí</p>
+              <p className="text-sm text-zinc-500 mt-1">o haz clic para seleccionar</p>
             </div>
           </div>
         )}
@@ -160,13 +166,13 @@ export function ImageUpload({
         {/* Barra de progreso */}
         {uploading && (
           <div className="absolute bottom-4 left-4 right-4">
-            <div className="bg-gray-200 rounded-full h-2">
+            <div className="bg-white/10 rounded-full h-2 overflow-hidden">
               <div
-                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                className="bg-gradient-to-r from-violet-500 to-violet-400 h-2 rounded-full transition-all duration-300"
                 style={{ width: `${uploadProgress}%` }}
               />
             </div>
-            <p className="text-sm text-gray-600 mt-2">
+            <p className="text-sm text-zinc-400 mt-2">
               {uploadProgress < 100 ? `Subiendo... ${uploadProgress}%` : "¡Completado!"}
             </p>
           </div>
@@ -183,26 +189,10 @@ export function ImageUpload({
       </div>
 
       {/* Información */}
-      <div className="text-sm text-gray-500 space-y-1">
+      <div className="text-sm text-zinc-500 space-y-1">
         <p>• Formatos permitidos: JPG, PNG, WEBP</p>
         <p>• Tamaño máximo: 10MB</p>
-        {/* <p>• Las imágenes se optimizan automáticamente</p> */}
       </div>
-
-      {/* Estado de Cloudinary */}
-      {/* <div className="flex items-center gap-2 text-sm">
-        {process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME ? (
-          <>
-            <CheckCircle className="w-4 h-4 text-green-500" />
-            <span className="text-green-600">Cloudinary configurado correctamente</span>
-          </>
-        ) : (
-          <>
-            <AlertCircle className="w-4 h-4 text-yellow-500" />
-            <span className="text-yellow-600">Cloudinary no configurado</span>
-          </>
-        )}
-      </div> */}
     </div>
   )
 }
