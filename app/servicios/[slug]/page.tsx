@@ -42,8 +42,8 @@ export async function generateMetadata({
   const service = await getServiceBySlug(params.slug)
   if (!service) return {}
   const title = `${service.name} - Piercing en La Habana`
-  const description = service.descripcion
-    ? `${service.descripcion.slice(0, 150)}... Precio: $${service.price}. Agenda tu cita en ${SITE_NAME}, La Habana.`
+  const description = service.description
+    ? `${service.description.slice(0, 150)}... Precio: $${service.price}. Agenda tu cita en ${SITE_NAME}, La Habana.`
     : `Servicio de ${service.name} en ${SITE_NAME}. Precio: $${service.price}. Perforaciones profesionales en La Habana, Cuba.`
   return {
     title,
@@ -85,7 +85,7 @@ export default async function ServiceDetailPage({
     "@context": "https://schema.org",
     "@type": "Service",
     name: service.name,
-    description: service.descripcion,
+    description: service.description,
     image: imgUrl,
     url: `${SITE_URL}/servicios/${params.slug}`,
     provider: {
@@ -105,6 +105,8 @@ export default async function ServiceDetailPage({
       url: `${SITE_URL}/servicios/${params.slug}`,
     },
   }
+
+  console.log(service)
 
   return (
     <main className="min-h-screen bg-zinc-950 pt-28 pb-24">
@@ -150,15 +152,16 @@ export default async function ServiceDetailPage({
               {service.name}
             </h1>
 
-            {service.descripcion && (
+            {service.description && (
               <p className="text-zinc-300 text-lg leading-relaxed mb-8 whitespace-pre-line">
-                {service.descripcion}
+                {service.description}
               </p>
             )}
 
             <div className="flex items-center gap-4 mb-10">
               <span className="text-4xl font-bold gradient-text">${service.price}</span>
             </div>
+
 
             <div className="space-y-4 mb-10">
               <div className="flex items-start gap-4 p-4 rounded-xl bg-white/[0.03] border border-white/[0.06]">
@@ -167,20 +170,6 @@ export default async function ServiceDetailPage({
                 </svg>
                 <p className="text-sm text-zinc-400">
                   Calzada del Cerro, La Habana, Cuba
-                </p>
-              </div>
-              <div className="flex items-start gap-4 p-4 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                <svg viewBox="0 0 256 256" className="w-5 h-5 text-violet-400 shrink-0 mt-0.5" fill="currentColor" aria-hidden="true">
-                  <path d="M128,24a104,104,0,1,0,104,104A104.11,104.11,0,0,0,128,24Zm56,112H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48a8,8,0,0,1,0,16Z" />
-                </svg>
-                <p className="text-sm text-zinc-400">Lun - Dom: 10:00 AM - 5:00 PM</p>
-              </div>
-              <div className="flex items-start gap-4 p-4 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                <svg viewBox="0 0 256 256" className="w-5 h-5 text-violet-400 shrink-0 mt-0.5" fill="currentColor" aria-hidden="true">
-                  <path d="M208,32H48A16,16,0,0,0,32,48v56c0,59.57,27.7,102.89,63.82,126.4A105,105,0,0,0,128,240a105,105,0,0,0,32.18-9.6C196.3,206.89,224,163.57,224,104V48A16,16,0,0,0,208,32ZM186.3,91.42l-64.36,64.38a8,8,0,0,1-11.32,0L66.35,111.53a8,8,0,0,1,11.31-11.31L117.6,139.6l58.68-58.68a8,8,0,1,1,11.32,11.32Z" />
-                </svg>
-                <p className="text-sm text-zinc-400">
-                  Máximos estándares de higiene y seguridad. Más de 10 años de experiencia.
                 </p>
               </div>
             </div>

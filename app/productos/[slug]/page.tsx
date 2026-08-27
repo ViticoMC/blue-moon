@@ -44,8 +44,8 @@ export async function generateMetadata({
   const title = product.material
     ? `${product.nombre} ${product.material}`
     : product.nombre
-  const description = product.descripcion
-    ? `${product.descripcion.slice(0, 150)}... Precio: $${product.price}. Disponible en ${SITE_NAME}, La Habana.`
+  const description = product.description
+    ? `${product.description.slice(0, 150)}... Precio: $${product.price}. Disponible en ${SITE_NAME}, La Habana.`
     : `Joyería ${product.nombre}${product.material ? ` en ${product.material}` : ""} para piercing. Precio: $${product.price}. ${SITE_NAME}, La Habana.`
   return {
     title,
@@ -89,7 +89,7 @@ export default async function ProductDetailPage({
     name: product.material
       ? `${product.nombre} ${product.material}`
       : product.nombre,
-    description: product.descripcion,
+    description: product.description,
     image: imgUrl,
     material: product.material,
     url: `${SITE_URL}/productos/${params.slug}`,
@@ -153,9 +153,9 @@ export default async function ProductDetailPage({
                 </div>
               )}
 
-              {product.descripcion && (
+              {product.description && (
                 <p className="text-zinc-300 leading-relaxed mb-8 whitespace-pre-line">
-                  {product.descripcion}
+                  {product.description}
                 </p>
               )}
 
