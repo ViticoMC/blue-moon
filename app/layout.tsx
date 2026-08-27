@@ -1,11 +1,57 @@
 import type { Metadata } from 'next'
 import { GeistSans, GeistMono } from 'geist/font'
+import { QueryProvider } from '@/components/query-provider'
+import {
+  SITE_URL,
+  SITE_NAME,
+  SITE_DESCRIPTION,
+  PHONE_DISPLAY,
+  PHONE_INTL,
+  ADDRESS,
+  ADDRESS_LOCALITY,
+  ADDRESS_COUNTRY,
+  HOURS,
+  SOCIAL,
+} from '@/lib/site'
 import './globals.css'
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Blue Moon Studio',
-    template: '%s | Blue Moon Studio',
+    default: `${SITE_NAME} - ${'Perforaciones Corporales Profesionales'}`,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  keywords: ['piercing', 'perforaciones corporales', 'body art', 'estudio piercing', 'joyería corporal', 'piercing la habana', 'estudio de piercing'],
+  authors: [{ name: SITE_NAME }],
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+      'max-video-preview': -1,
+    },
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'es_ES',
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: `${SITE_NAME} - ${'Perforaciones Corporales Profesionales'}`,
+    description: SITE_DESCRIPTION,
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${SITE_NAME} - ${'Perforaciones Corporales Profesionales'}`,
+    description: SITE_DESCRIPTION,
+    images: ['/opengraph-image'],
+  },
+  alternates: {
+    canonical: SITE_URL,
   },
 }
 
@@ -30,38 +76,35 @@ export default function RootLayout({
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "LocalBusiness",
-            "name": "Blue Moon Studio",
-            "image": "https://blue-moon-snowy.vercel.app/og-image.jpg",
-            "description": "Estudio profesional de perforaciones corporales con más de 10 años de experiencia",
-            "url": "https://blue-moon-snowy.vercel.app",
-            "telephone": "+53 58951203",
-
+            "@id": `${SITE_URL}/#localbusiness`,
+            "name": SITE_NAME,
+            "image": `${SITE_URL}/opengraph-image`,
+            "logo": `${SITE_URL}/logo.png`,
+            "description": SITE_DESCRIPTION,
+            "url": SITE_URL,
+            "telephone": `+${PHONE_INTL}`,
+            "priceRange": "$$",
             "address": {
               "@type": "PostalAddress",
-              "streetAddress": "Cerro , Ciudad Habana",
-              "addressLocality": "Ciudad Habana",
+              "streetAddress": ADDRESS.split(",")[0],
+              "addressLocality": ADDRESS_LOCALITY,
               "postalCode": "",
-              "addressCountry": "CU"
+              "addressCountry": ADDRESS_COUNTRY,
             },
-            "priceRange": "$$",
             "aggregateRating": {
               "@type": "AggregateRating",
               "ratingValue": "4.8",
-              "reviewCount": "500"
+              "reviewCount": "500",
             },
             "openingHoursSpecification": [
               {
                 "@type": "OpeningHoursSpecification",
                 "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-                "opens": "10:00",
-                "closes": "17:00"
-              }
+                "opens": HOURS.opens,
+                "closes": HOURS.closes,
+              },
             ],
-            "sameAs": [
-              "https://www.facebook.com/piercing.lisandro",
-              "https://www.instagram.com/piercing_lisandro/",
-              "https://wa.me/5358951203"
-            ]
+            "sameAs": [SOCIAL.facebook, SOCIAL.instagram, SOCIAL.whatsapp],
           })
         }} />
 
@@ -70,15 +113,12 @@ export default function RootLayout({
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "Organization",
-            "name": "Blue Moon Studio",
-            "url": "https://blue-moon-snowy.vercel.app",
-            "logo": "https://blue-moon-snowy.vercel.app/logo.png",
-            "image": "https://blue-moon-snowy.vercel.app/og-image.jpg",
-            "sameAs": [
-              "https://www.facebook.com/piercing.lisandro",
-              "https://www.instagram.com/piercing_lisandro/",
-              "https://wa.me/5358951203"
-            ]
+            "@id": `${SITE_URL}/#organization`,
+            "name": SITE_NAME,
+            "url": SITE_URL,
+            "logo": `${SITE_URL}/logo.png`,
+            "image": `${SITE_URL}/opengraph-image`,
+            "sameAs": [SOCIAL.facebook, SOCIAL.instagram, SOCIAL.whatsapp],
           })
         }} />
 
@@ -92,15 +132,17 @@ export default function RootLayout({
                 "@type": "ListItem",
                 "position": 1,
                 "name": "Inicio",
-                "item": "https://blue-moon-snowy.vercel.app"
-              }
-            ]
+                "item": SITE_URL,
+              },
+            ],
           })
         }} />
       </head>
 
       <body className="font-sans antialiased">
-        {children}
+        <QueryProvider>
+          {children}
+        </QueryProvider>
       </body>
     </html>
   )

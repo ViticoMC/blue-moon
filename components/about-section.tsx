@@ -79,7 +79,7 @@ export function AboutSection() {
         </div>
 
         {/* Stats grid */}
-        <div className="flex flex-col md:flex-row justify-between md:gap-7">
+        <div className="flex flex-col md:flex-row justify-between md:gap-7 gap-3">
           {stats.map((stat, i) => (
             <m.div
               key={stat.label}

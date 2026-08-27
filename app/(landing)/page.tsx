@@ -4,14 +4,28 @@ import { AboutSection } from "@/components/about-section"
 import { LoginButton } from "@/components/login-button"
 import { LazySections } from "@/components/lazy-sections"
 import { ContactSection } from "@/components/contact-section"
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site"
 
 export const metadata: Metadata = {
-  title: 'Blue Moon Studio - Perforaciones Corporales Profesionales | Piercing',
-  description: 'Estudio profesional de perforaciones corporales en español. Más de 10 años de experiencia, máximos estándares de higiene y seguridad. +500 clientes satisfechos.',
+  title: "Piercing y Perforaciones Corporales en La Habana",
+  description: SITE_DESCRIPTION,
   openGraph: {
-    title: 'Blue Moon Studio - Perforaciones Corporales Profesionales',
-    description: 'Estudio profesional de perforaciones corporales con los más altos estándares de calidad y seguridad.',
+    title: "Blue Moon Studio - Piercing y Perforaciones Corporales en La Habana",
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    locale: 'es_ES',
     type: 'website',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: SITE_NAME }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: "Blue Moon Studio - Piercing y Perforaciones Corporales en La Habana",
+    description: SITE_DESCRIPTION,
+    images: ['/opengraph-image'],
+  },
+  alternates: {
+    canonical: SITE_URL,
   },
 }
 

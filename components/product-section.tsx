@@ -1,9 +1,11 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useQuery } from "@tanstack/react-query"
 import Image from "next/image"
+import Link from "next/link"
 import { FadeInOnScroll, ScaleInOnScroll } from "@/components/scroll-animations"
 import { Sparkle } from "@phosphor-icons/react"
 import { getOptimizedImageUrlFromUrl } from "@/lib/cloudinary"
+import { slugFor } from "@/lib/slugify"
 
 interface Product {
   id: number;
@@ -26,29 +28,14 @@ const materialColors: Record<string, string> = {
 }
 
 export default function ProductSection() {
-    const [ products, setProducts ] = useState<Product[]>([])
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState("")
-
-    useEffect(() => {
-      fetchProducts()
-    }, [])
-
-    const fetchProducts = async () => {
-    try {
-      const response = await fetch("/api/products")
-      if (response.ok) {
-        const data = await response.json()
-        setProducts(data)
-      } else {
-        setError("Error al cargar productos")
-      }
-    } catch (error) {
-      setError("Error de conexión")
-    } finally {
-      setLoading(false)
-    }
-  }
+    const { data: products = [] as Product[], isLoading, isError } = useQuery<Product[]>({
+      queryKey: ["products"],
+      queryFn: async () => {
+        const response = await fetch("/api/products")
+        if (!response.ok) throw new Error("Error al cargar productos")
+        return response.json()
+      },
+    })
 
   return (
     <section className="relative py-24 md:py-36 overflow-hidden">
@@ -78,7 +65,7 @@ export default function ProductSection() {
               <div className="rounded-[1.75rem] bg-white/[0.02] border border-white/[0.06] p-1.5">
                 <div className="group relative overflow-hidden rounded-[calc(1.75rem-0.375rem)] bg-zinc-900/60 border border-white/[0.06] transition-all duration-500 hover:border-violet-500/30">
                 {product.img_url && (
-                  <div className="relative h-44 overflow-hidden">
+                  <Link href={`/productos/${slugFor(product.nombre, product.id)}`} className="block relative h-44 overflow-hidden">
                     <Image
                       src={getOptimizedImageUrlFromUrl(product.img_url, { width: 400, height: 352, crop: "fill" })}
                       alt={product.nombre}
@@ -87,13 +74,17 @@ export default function ProductSection() {
                       sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 25vw"
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      className="w-full h-full object-scale-down bg-zinc-900/60 transition-transform duration-700 group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-zinc-900/60 via-transparent to-transparent" />
-                  </div>
+                  </Link>
                 )}
                 <div className="p-4">
-                  <h3 className="font-semibold text-white mb-2">{product.nombre}</h3>
+                  <h3 className="font-semibold text-white mb-2 group-hover:text-violet-400 transition-colors">
+                    <Link href={`/productos/${slugFor(product.nombre, product.id)}`}>
+                      {product.nombre}
+                    </Link>
+                  </h3>
                   <span className={`inline-block text-xs px-2 py-0.5 rounded-full border ${materialColors[product.material] || "bg-zinc-700 text-zinc-300"} mb-2`}>
                     {product.material}
                   </span>
@@ -106,13 +97,13 @@ export default function ProductSection() {
           ))}
         </div>
 
-        {products.length === 0 && !loading && (
+        {products.length === 0 && !isLoading && (
           <div className="text-center text-zinc-500 py-16">
             <p className="text-xl">No hay productos disponibles</p>
           </div>
         )}
 
-        {loading && (
+        {isLoading && (
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="glass-card p-4 animate-pulse">

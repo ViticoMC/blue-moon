@@ -1,5 +1,22 @@
 import { supabase } from "@/lib/supabase"
 
+const cache = new Map<string, { data: unknown; at: number }>()
+const CACHE_TTL = 60_000
+
+function getCached<T>(key: string, fetchFn: () => Promise<T>): Promise<T> {
+  const hit = cache.get(key)
+  if (hit && Date.now() - hit.at < CACHE_TTL) return Promise.resolve(hit.data as T)
+  return fetchFn().then((data) => {
+    cache.set(key, { data, at: Date.now() })
+    return data
+  })
+}
+
+function clearCache(...keys: string[]) {
+  if (keys.length === 0) cache.clear()
+  for (const key of keys) cache.delete(key)
+}
+
 export interface Admin {
   id: number
   admin: string
@@ -53,17 +70,19 @@ export const database = {
 
   // SERVICIOS
   getServices: async (): Promise<Service[]> => {
-    const { data, error } = await supabase
-      .from("blue-moon-services")
-      .select("*")
-      .order("id", { ascending: false })
+    return getCached("services", async () => {
+      const { data, error } = await supabase
+        .from("blue-moon-services")
+        .select("*")
+        .order("id", { ascending: false })
 
-    if (error) {
-      console.error("❌ Error fetching services:", error.message)
-      throw new Error("Error al obtener servicios")
-    }
+      if (error) {
+        console.error("❌ Error fetching services:", error.message)
+        throw new Error("Error al obtener servicios")
+      }
 
-    return data
+      return data
+    })
   },
 
   createService: async (
@@ -80,6 +99,7 @@ export const database = {
       throw new Error("Error al crear servicio")
     }
 
+    clearCache("services")
     return data
   },
 
@@ -98,6 +118,7 @@ export const database = {
       throw new Error("Error al actualizar servicio")
     }
 
+    clearCache("services")
     return data
   },
 
@@ -112,21 +133,75 @@ export const database = {
       throw new Error("Error al eliminar servicio")
     }
 
+    clearCache("services")
   },
 
-  // PRODUCTOS
+// PRODUCTOS
   getProducts: async (): Promise<Product[]> => {
+    return getCached("products", async () => {
+      const { data, error } = await supabase
+        .from("blue-moon-productos")
+        .select("*")
+        .order("id", { ascending: false })
+
+      if (error) {
+        console.error("❌ Error fetching productos:", error.message)
+        throw new Error("Error al obtener productos")
+      }
+
+      return data
+    })
+  },
+
+  createProduct: async (
+    product: Omit<Product, "id" | "created_at" | "updated_at">
+  ): Promise<Product> => {
     const { data, error } = await supabase
       .from("blue-moon-productos")
-      .select("*")
-      .order("id", { ascending: false })
+      .insert(product)
+      .select()
+      .single()
 
     if (error) {
-      console.error("❌ Error fetching productos:", error.message)
-      throw new Error("Error al obtener productos")
+      console.error("❌ Error creando producto:", error.message)
+      throw new Error("Error al crear producto")
     }
 
+    clearCache("products")
     return data
+  },
+
+  updateProduct: async (
+    id: number,
+    product: Partial<Product>
+  ): Promise<Product> => {
+    const { data, error } = await supabase
+      .from("blue-moon-productos")
+      .update({ ...product })
+      .eq("id", id)
+      .select()
+      .single()
+
+    if (error) {
+      throw new Error("Error al actualizar producto")
+    }
+
+    clearCache("products")
+    return data
+  },
+
+  deleteProduct: async (id: number): Promise<void> => {
+    const { error } = await supabase
+      .from("blue-moon-productos")
+      .delete()
+      .eq("id", id)
+
+    if (error) {
+      console.error("❌ Error eliminando producto:", error.message)
+      throw new Error("Error al eliminar producto")
+    }
+
+    clearCache("products")
   },
 
   createProduct: async (
@@ -180,22 +255,25 @@ export const database = {
 
   // FOTOS / GALERÍA
   getPhotos: async (limit?: number): Promise<Photo[]> => {
-    const query = supabase
-      .from("blue-moon-fotos")
-      .select("*")
-      .order("fecha", { ascending: false })
-      .order("id", { ascending: false })
+    const key = limit ? `photos-${limit}` : "photos"
+    return getCached(key, async () => {
+      const query = supabase
+        .from("blue-moon-fotos")
+        .select("*")
+        .order("fecha", { ascending: false })
+        .order("id", { ascending: false })
 
-    if (limit) query.limit(limit)
+      if (limit) query.limit(limit)
 
-    const { data, error } = await query
+      const { data, error } = await query
 
-    if (error) {
-      console.error("❌ Error fetching fotos:", error.message)
-      throw new Error("Error al obtener fotos")
-    }
+      if (error) {
+        console.error("❌ Error fetching fotos:", error.message)
+        throw new Error("Error al obtener fotos")
+      }
 
-    return data
+      return data
+    })
   },
 
   createPhoto: async (
@@ -212,6 +290,7 @@ export const database = {
       throw new Error("Error al crear foto")
     }
 
+    clearCache("photos")
     return data
   },
 
@@ -226,6 +305,7 @@ export const database = {
       throw new Error("Error al eliminar foto")
     }
 
+    clearCache("photos")
   },
 
   // ESTADÍSTICAS

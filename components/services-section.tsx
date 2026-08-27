@@ -1,10 +1,12 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
+import { useQuery } from "@tanstack/react-query"
 import { FadeInOnScroll, ScaleInOnScroll } from "@/components/scroll-animations"
-import { useEffect, useState } from "react"
 import { Sparkle } from "@phosphor-icons/react"
 import { getOptimizedImageUrlFromUrl } from "@/lib/cloudinary"
+import { slugFor } from "@/lib/slugify"
 
 interface Service {
   id: number
@@ -15,29 +17,14 @@ interface Service {
 }
 
 export default function ServicesSection() {
-    const [ services, setServices ] = useState<Service[]>([])
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState("")
-
-    useEffect(() => {
-      fetchServices()
-    }, [])
-
-    const fetchServices = async () => {
-    try {
+  const { data: services = [] as Service[], isLoading, isError } = useQuery<Service[]>({
+    queryKey: ["services"],
+    queryFn: async () => {
       const response = await fetch("/api/services")
-      if (response.ok) {
-        const data = await response.json()
-        setServices(data)
-      } else {
-        setError("Error al cargar servicios")
-      }
-    } catch (error) {
-      setError("Error de conexión")
-    } finally {
-      setLoading(false)
-    }
-  }
+      if (!response.ok) throw new Error("Error al cargar servicios")
+      return response.json()
+    },
+  })
 
   return (
     <section className="relative py-24 md:py-36 overflow-hidden">
@@ -67,7 +54,7 @@ export default function ServicesSection() {
               <div className="rounded-[1.75rem] bg-white/[0.02] border border-white/[0.06] p-1.5">
                 <div className="group relative overflow-hidden rounded-[calc(1.75rem-0.375rem)] bg-zinc-900/60 border border-white/[0.06] transition-all duration-500 hover:border-violet-500/30">
                 {service.img_url && (
-                  <div className="relative h-48 overflow-hidden">
+                  <Link href={`/servicios/${slugFor(service.name, service.id)}`} className="block relative h-48 overflow-hidden">
                     <Image
                       src={getOptimizedImageUrlFromUrl(service.img_url, { width: 480, height: 288, crop: "fill" })}
                       alt={service.name}
@@ -76,14 +63,16 @@ export default function ServicesSection() {
                       sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                      className="w-full h-full object-scale-down bg-zinc-900/60 transition-transform duration-700 group-hover:scale-110"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-zinc-900/80 via-transparent to-transparent" />
-                  </div>
+                  </Link>
                 )}
                 <div className="p-6">
-                  <h3 className="text-xl font-semibold text-white mb-2">
-                    {service.name}
+                  <h3 className="text-xl font-semibold text-white mb-2 group-hover:text-violet-400 transition-colors">
+                    <Link href={`/servicios/${slugFor(service.name, service.id)}`}>
+                      {service.name}
+                    </Link>
                   </h3>
                   <p className="text-zinc-400 mb-4 text-sm leading-relaxed">{service.description}</p>
                   <div className="text-2xl font-bold gradient-text">
@@ -96,13 +85,13 @@ export default function ServicesSection() {
           ))}
         </div>
 
-        {services.length === 0 && !loading && (
+        {services.length === 0 && !isLoading && (
           <div className="text-center text-zinc-500 py-16">
             <p className="text-xl">No hay servicios disponibles</p>
           </div>
         )}
 
-        {loading && (
+        {isLoading && (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3].map((i) => (
               <div key={i} className="glass-card p-6 animate-pulse">

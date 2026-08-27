@@ -1,5 +1,5 @@
 "use client"
-import { useState, useEffect } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { FadeInOnScroll, ScaleInOnScroll } from "@/components/scroll-animations"
 import { ImageModal } from "@/components/image-modal"
 import { Sparkle } from "@phosphor-icons/react"
@@ -13,29 +13,14 @@ interface GalleryItem {
 }
 
 export default function GallerySection() {
-const [gallery, setGallery] = useState<GalleryItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-    useEffect(() => {
-      fetchGallery();
-    }, []);
-
-    const fetchGallery = async () => {
-      try {
-        const response = await fetch("/api/gallery");
-        if (response.ok) {
-          const data = await response.json();
-          setGallery(data);
-        } else {
-          setError("Error al cargar Galeria");
-        }
-      } catch (error) {
-        setError("Error al cargar galería");
-      } finally {
-        setLoading(false);
-      }
-    };
+  const { data: gallery = [] as GalleryItem[], isLoading } = useQuery<GalleryItem[]>({
+    queryKey: ["gallery"],
+    queryFn: async () => {
+      const response = await fetch("/api/gallery")
+      if (!response.ok) throw new Error("Error al cargar Galería")
+      return response.json()
+    },
+  })
 
   return (
     <section className="relative py-24 md:py-36 overflow-hidden">
@@ -63,7 +48,7 @@ const [gallery, setGallery] = useState<GalleryItem[]>([]);
                 <ImageModal
                   src={getOptimizedImageUrlFromUrl(photo.img_url, { width: 480 })}
                   alt={photo.description}
-                  className="w-full h-64 md:h-80 object-cover transition-transform duration-700 group-hover:scale-110"
+                  className="w-full h-64 md:h-80 object-scale-down bg-zinc-900/60 transition-transform duration-700 group-hover:scale-110"
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="pointer-events-none absolute bottom-3 left-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
@@ -77,13 +62,13 @@ const [gallery, setGallery] = useState<GalleryItem[]>([]);
           ))}
         </div>
 
-        {gallery.length === 0 && !loading && (
+        {gallery.length === 0 && !isLoading && (
           <div className="text-center text-zinc-500 py-16">
             <p className="text-xl">No hay fotos disponibles</p>
           </div>
         )}
 
-        {loading && (
+        {isLoading && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((i) => (
               <div key={i} className="glass-card aspect-[3/4] animate-pulse" />
