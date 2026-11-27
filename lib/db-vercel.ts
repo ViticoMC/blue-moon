@@ -1,9 +1,4 @@
-import { unstable_cache, revalidateTag } from "next/cache";
 import { supabase } from "@/lib/supabase";
-
-export const SERVICES_TAG = "services";
-export const PRODUCTS_TAG = "products";
-export const PHOTOS_TAG = "photos";
 
 export interface Admin {
   id: number;
@@ -37,65 +32,6 @@ export interface Photo {
   created_at?: string;
 }
 
-const fetchServices = unstable_cache(
-  async (): Promise<Service[]> => {
-    const { data, error } = await supabase
-      .from("blue-moon-services")
-      .select("*")
-      .order("id", { ascending: false });
-
-    if (error) {
-      console.error("❌ Error fetching services:", error.message);
-      throw new Error("Error al obtener servicios");
-    }
-
-    return data;
-  },
-  ["services"],
-  { tags: [SERVICES_TAG], revalidate: 60 },
-);
-
-const fetchProducts = unstable_cache(
-  async (): Promise<Product[]> => {
-    const { data, error } = await supabase
-      .from("blue-moon-productos")
-      .select("*")
-      .order("id", { ascending: false });
-
-    if (error) {
-      console.error("❌ Error fetching productos:", error.message);
-      throw new Error("Error al obtener productos");
-    }
-
-    return data;
-  },
-  ["products"],
-  { tags: [PRODUCTS_TAG], revalidate: 60 },
-);
-
-const fetchPhotos = unstable_cache(
-  async (limit?: number): Promise<Photo[]> => {
-    const query = supabase
-      .from("blue-moon-fotos")
-      .select("*")
-      .order("fecha", { ascending: false })
-      .order("id", { ascending: false });
-
-    if (limit) query.limit(limit);
-
-    const { data, error } = await query;
-
-    if (error) {
-      console.error("❌ Error fetching fotos:", error.message);
-      throw new Error("Error al obtener fotos");
-    }
-
-    return data;
-  },
-  ["photos"],
-  { tags: [PHOTOS_TAG], revalidate: 60 },
-);
-
 export const database = {
   // ADMIN
   getAdminByUsername: async (username: string): Promise<Admin | null> => {
@@ -115,7 +51,17 @@ export const database = {
 
   // SERVICIOS
   getServices: async (): Promise<Service[]> => {
-    return fetchServices();
+    const { data, error } = await supabase
+      .from("blue-moon-services")
+      .select("*")
+      .order("id", { ascending: false });
+
+    if (error) {
+      console.error("❌ Error fetching services:", error.message);
+      throw new Error("Error al obtener servicios");
+    }
+
+    return data;
   },
 
   createService: async (
@@ -132,7 +78,6 @@ export const database = {
       throw new Error("Error al crear servicio");
     }
 
-    revalidateTag(SERVICES_TAG);
     return data;
   },
 
@@ -151,7 +96,6 @@ export const database = {
       throw new Error("Error al actualizar servicio");
     }
 
-    revalidateTag(SERVICES_TAG);
     return data;
   },
 
@@ -166,12 +110,21 @@ export const database = {
       throw new Error("Error al eliminar servicio");
     }
 
-    revalidateTag(SERVICES_TAG);
   },
 
   // PRODUCTOS
   getProducts: async (): Promise<Product[]> => {
-    return fetchProducts();
+    const { data, error } = await supabase
+      .from("blue-moon-productos")
+      .select("*")
+      .order("id", { ascending: false });
+
+    if (error) {
+      console.error("❌ Error fetching productos:", error.message);
+      throw new Error("Error al obtener productos");
+    }
+
+    return data;
   },
 
   createProduct: async (
@@ -188,7 +141,6 @@ export const database = {
       throw new Error("Error al crear producto");
     }
 
-    revalidateTag(PRODUCTS_TAG);
     return data;
   },
 
@@ -207,7 +159,6 @@ export const database = {
       throw new Error("Error al actualizar producto");
     }
 
-    revalidateTag(PRODUCTS_TAG);
     return data;
   },
 
@@ -222,12 +173,26 @@ export const database = {
       throw new Error("Error al eliminar producto");
     }
 
-    revalidateTag(PRODUCTS_TAG);
   },
 
   // FOTOS / GALERÍA
   getPhotos: async (limit?: number): Promise<Photo[]> => {
-    return fetchPhotos(limit);
+    const query = supabase
+      .from("blue-moon-fotos")
+      .select("*")
+      .order("fecha", { ascending: false })
+      .order("id", { ascending: false });
+
+    if (limit) query.limit(limit);
+
+    const { data, error } = await query;
+
+    if (error) {
+      console.error("❌ Error fetching fotos:", error.message);
+      throw new Error("Error al obtener fotos");
+    }
+
+    return data;
   },
 
   createPhoto: async (
@@ -244,7 +209,6 @@ export const database = {
       throw new Error("Error al crear foto");
     }
 
-    revalidateTag(PHOTOS_TAG);
     return data;
   },
 
@@ -259,7 +223,6 @@ export const database = {
       throw new Error("Error al eliminar foto");
     }
 
-    revalidateTag(PHOTOS_TAG);
   },
 
   // ESTADÍSTICAS
