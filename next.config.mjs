@@ -9,6 +9,11 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  experimental: {
+    outputFileTracingIncludes: {
+      "/**/*": ["./node_modules/geist/dist/fonts/**/*"],
+    },
+  },
 };
 
 export default nextConfig;
