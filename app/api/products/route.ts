@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { revalidatePath } from "next/cache"
 import { database } from "@/lib/db-vercel"
 import { requireAuth } from "@/lib/auth"
 
@@ -23,6 +24,7 @@ export async function POST(request: NextRequest) {
     }
 
     const product = await database.createProduct(productData)
+    revalidatePath("/productos/[slug]", "page")
     return NextResponse.json(product)
   } catch (error) {
     console.error("Error in POST /api/products:", error)

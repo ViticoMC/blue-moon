@@ -8,8 +8,7 @@ import { slugFor, idFromSlug } from "@/lib/slugify"
 import { getOptimizedImageUrlFromUrl } from "@/lib/cloudinary"
 import { SITE_URL, SITE_NAME, PHONE_DISPLAY, waLink, waMessageForProduct } from "@/lib/site"
 
-export const revalidate = 3600
-export const dynamicParams = true
+export const dynamic = "force-dynamic"
 
 async function getProductBySlug(slug: string): Promise<Product | undefined> {
   const id = idFromSlug(slug)
@@ -22,15 +21,6 @@ async function getProductBySlug(slug: string): Promise<Product | undefined> {
     return found ?? (products.some((p) => p.id === id) ? products.find((p) => p.id === id) : undefined)
   } catch {
     return undefined
-  }
-}
-
-export async function generateStaticParams() {
-  try {
-    const products = await database.getProducts()
-    return products.map((p) => ({ slug: slugFor(p.nombre, p.id) }))
-  } catch {
-    return []
   }
 }
 

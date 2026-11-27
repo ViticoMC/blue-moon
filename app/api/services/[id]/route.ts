@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { revalidatePath } from "next/cache"
 import { database } from "@/lib/db-vercel"
 import { requireAuth } from "@/lib/auth"
 
@@ -14,6 +15,7 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     const serviceData = await request.json()
     const service = await database.updateService(id, serviceData)
 
+    revalidatePath("/servicios/[slug]", "page")
     return NextResponse.json(service)
   } catch (error) {
     console.error("Error in PUT /api/services/[id]:", error)
@@ -36,6 +38,7 @@ export async function DELETE(request: NextRequest, { params }: { params: { id: s
     }
 
     await database.deleteService(id)
+    revalidatePath("/servicios/[slug]", "page")
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error("Error in DELETE /api/services/[id]:", error)

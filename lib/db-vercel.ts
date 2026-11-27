@@ -1,22 +1,9 @@
+import { unstable_cache, revalidateTag } from "next/cache";
 import { supabase } from "@/lib/supabase";
 
-const cache = new Map<string, { data: unknown; at: number }>();
-const CACHE_TTL = 60_000;
-
-function getCached<T>(key: string, fetchFn: () => Promise<T>): Promise<T> {
-  const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_TTL)
-    return Promise.resolve(hit.data as T);
-  return fetchFn().then((data) => {
-    cache.set(key, { data, at: Date.now() });
-    return data;
-  });
-}
-
-function clearCache(...keys: string[]) {
-  if (keys.length === 0) cache.clear();
-  for (const key of keys) cache.delete(key);
-}
+export const SERVICES_TAG = "services";
+export const PRODUCTS_TAG = "products";
+export const PHOTOS_TAG = "photos";
 
 export interface Admin {
   id: number;
@@ -50,6 +37,65 @@ export interface Photo {
   created_at?: string;
 }
 
+const fetchServices = unstable_cache(
+  async (): Promise<Service[]> => {
+    const { data, error } = await supabase
+      .from("blue-moon-services")
+      .select("*")
+      .order("id", { ascending: false });
+
+    if (error) {
+      console.error("❌ Error fetching services:", error.message);
+      throw new Error("Error al obtener servicios");
+    }
+
+    return data;
+  },
+  ["services"],
+  { tags: [SERVICES_TAG], revalidate: 60 },
+);
+
+const fetchProducts = unstable_cache(
+  async (): Promise<Product[]> => {
+    const { data, error } = await supabase
+      .from("blue-moon-productos")
+      .select("*")
+      .order("id", { ascending: false });
+
+    if (error) {
+      console.error("❌ Error fetching productos:", error.message);
+      throw new Error("Error al obtener productos");
+    }
+
+    return data;
+  },
+  ["products"],
+  { tags: [PRODUCTS_TAG], revalidate: 60 },
+);
+
+const fetchPhotos = unstable_cache(
+  async (limit?: number): Promise<Photo[]> => {
+    const query = supabase
+      .from("blue-moon-fotos")
+      .select("*")
+      .order("fecha", { ascending: false })
+      .order("id", { ascending: false });
+
+    if (limit) query.limit(limit);
+
+    const { data, error } = await query;
+
+    if (error) {
+      console.error("❌ Error fetching fotos:", error.message);
+      throw new Error("Error al obtener fotos");
+    }
+
+    return data;
+  },
+  ["photos"],
+  { tags: [PHOTOS_TAG], revalidate: 60 },
+);
+
 export const database = {
   // ADMIN
   getAdminByUsername: async (username: string): Promise<Admin | null> => {
@@ -69,19 +115,7 @@ export const database = {
 
   // SERVICIOS
   getServices: async (): Promise<Service[]> => {
-    return getCached("services", async () => {
-      const { data, error } = await supabase
-        .from("blue-moon-services")
-        .select("*")
-        .order("id", { ascending: false });
-
-      if (error) {
-        console.error("❌ Error fetching services:", error.message);
-        throw new Error("Error al obtener servicios");
-      }
-
-      return data;
-    });
+    return fetchServices();
   },
 
   createService: async (
@@ -98,7 +132,7 @@ export const database = {
       throw new Error("Error al crear servicio");
     }
 
-    clearCache("services");
+    revalidateTag(SERVICES_TAG);
     return data;
   },
 
@@ -117,7 +151,7 @@ export const database = {
       throw new Error("Error al actualizar servicio");
     }
 
-    clearCache("services");
+    revalidateTag(SERVICES_TAG);
     return data;
   },
 
@@ -132,24 +166,12 @@ export const database = {
       throw new Error("Error al eliminar servicio");
     }
 
-    clearCache("services");
+    revalidateTag(SERVICES_TAG);
   },
 
   // PRODUCTOS
   getProducts: async (): Promise<Product[]> => {
-    return getCached("products", async () => {
-      const { data, error } = await supabase
-        .from("blue-moon-productos")
-        .select("*")
-        .order("id", { ascending: false });
-
-      if (error) {
-        console.error("❌ Error fetching productos:", error.message);
-        throw new Error("Error al obtener productos");
-      }
-
-      return data;
-    });
+    return fetchProducts();
   },
 
   createProduct: async (
@@ -166,7 +188,7 @@ export const database = {
       throw new Error("Error al crear producto");
     }
 
-    clearCache("products");
+    revalidateTag(PRODUCTS_TAG);
     return data;
   },
 
@@ -185,7 +207,7 @@ export const database = {
       throw new Error("Error al actualizar producto");
     }
 
-    clearCache("products");
+    revalidateTag(PRODUCTS_TAG);
     return data;
   },
 
@@ -200,78 +222,12 @@ export const database = {
       throw new Error("Error al eliminar producto");
     }
 
-    clearCache("products");
-  },
-
-  createProduct: async (
-    product: Omit<Product, "id" | "created_at" | "updated_at">,
-  ): Promise<Product> => {
-    const { data, error } = await supabase
-      .from("blue-moon-productos")
-      .insert(product)
-      .select()
-      .single();
-
-    if (error) {
-      console.error("❌ Error creando producto:", error.message);
-      throw new Error("Error al crear producto");
-    }
-
-    return data;
-  },
-
-  updateProduct: async (
-    id: number,
-    product: Partial<Product>,
-  ): Promise<Product> => {
-    const { data, error } = await supabase
-      .from("blue-moon-productos")
-      .update({ ...product })
-      .eq("id", id)
-      .select()
-      .single();
-
-    if (error) {
-      console.error("❌ Error actualizando producto:", error.message);
-      throw new Error("Error al actualizar producto");
-    }
-
-    return data;
-  },
-
-  deleteProduct: async (id: number): Promise<void> => {
-    const { error } = await supabase
-      .from("blue-moon-productos")
-      .delete()
-      .eq("id", id);
-
-    if (error) {
-      console.error("❌ Error eliminando producto:", error.message);
-      throw new Error("Error al eliminar producto");
-    }
+    revalidateTag(PRODUCTS_TAG);
   },
 
   // FOTOS / GALERÍA
   getPhotos: async (limit?: number): Promise<Photo[]> => {
-    const key = limit ? `photos-${limit}` : "photos";
-    return getCached(key, async () => {
-      const query = supabase
-        .from("blue-moon-fotos")
-        .select("*")
-        .order("fecha", { ascending: false })
-        .order("id", { ascending: false });
-
-      if (limit) query.limit(limit);
-
-      const { data, error } = await query;
-
-      if (error) {
-        console.error("❌ Error fetching fotos:", error.message);
-        throw new Error("Error al obtener fotos");
-      }
-
-      return data;
-    });
+    return fetchPhotos(limit);
   },
 
   createPhoto: async (
@@ -288,7 +244,7 @@ export const database = {
       throw new Error("Error al crear foto");
     }
 
-    clearCache("photos");
+    revalidateTag(PHOTOS_TAG);
     return data;
   },
 
@@ -303,7 +259,7 @@ export const database = {
       throw new Error("Error al eliminar foto");
     }
 
-    clearCache("photos");
+    revalidateTag(PHOTOS_TAG);
   },
 
   // ESTADÍSTICAS

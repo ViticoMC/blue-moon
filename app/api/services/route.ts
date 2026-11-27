@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server"
+import { revalidatePath } from "next/cache"
 import { database } from "@/lib/db-vercel"
 import { requireAuth } from "@/lib/auth"
 
@@ -26,6 +27,7 @@ export async function POST(request: NextRequest) {
     }
 
     const service = await database.createService(serviceData)
+    revalidatePath("/servicios/[slug]", "page")
     return NextResponse.json(service)
   } catch (error) {
     console.error("Error in POST /api/services:", error)
@@ -52,6 +54,7 @@ export async function PUT(request: NextRequest) {
 
     const updatedService = await database.updateService(Number(id), updates)
 
+    revalidatePath("/servicios/[slug]", "page")
     return NextResponse.json(updatedService)
   } catch (error) {
     console.error("Error in PUT /api/services:", error)

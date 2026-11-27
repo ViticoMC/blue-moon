@@ -8,8 +8,7 @@ import { slugFor, idFromSlug } from "@/lib/slugify"
 import { getOptimizedImageUrlFromUrl } from "@/lib/cloudinary"
 import { SITE_URL, SITE_NAME, PHONE_DISPLAY, waLink, waMessageForService } from "@/lib/site"
 
-export const revalidate = 3600
-export const dynamicParams = true
+export const dynamic = "force-dynamic"
 
 async function getServiceBySlug(slug: string): Promise<Service | undefined> {
   const id = idFromSlug(slug)
@@ -22,15 +21,6 @@ async function getServiceBySlug(slug: string): Promise<Service | undefined> {
     return found ?? (services.some((s) => s.id === id) ? services.find((s) => s.id === id) : undefined)
   } catch {
     return undefined
-  }
-}
-
-export async function generateStaticParams() {
-  try {
-    const services = await database.getServices()
-    return services.map((s) => ({ slug: slugFor(s.name, s.id) }))
-  } catch {
-    return []
   }
 }
 
@@ -105,8 +95,6 @@ export default async function ServiceDetailPage({
       url: `${SITE_URL}/servicios/${params.slug}`,
     },
   }
-
-  console.log(service)
 
   return (
     <main className="min-h-screen bg-zinc-950 pt-28 pb-24">
