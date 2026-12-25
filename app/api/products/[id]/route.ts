@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from "next/server"
 import { revalidatePath } from "next/cache"
 import { database } from "@/lib/db-vercel"
 import { requireAuth } from "@/lib/auth"
+import { isCurrency, normalizeCurrency } from "@/lib/currency"
 
 export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
   try {
@@ -13,7 +14,20 @@ export async function PUT(request: NextRequest, { params }: { params: { id: stri
     }
 
     const productData = await request.json()
-    const product = await database.updateProduct(id, productData)
+
+    if (productData.currency !== undefined && !isCurrency(productData.currency)) {
+      return NextResponse.json({ error: "Moneda inválida" }, { status: 400 })
+    }
+
+    const updates =
+      productData.currency !== undefined
+        ? {
+            ...productData,
+            currency: normalizeCurrency(productData.currency),
+          }
+        : productData
+
+    const product = await database.updateProduct(id, updates)
 
     revalidatePath("/productos/[slug]", "page")
     return NextResponse.json(product)

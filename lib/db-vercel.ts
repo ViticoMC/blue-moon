@@ -12,6 +12,7 @@ export interface Service {
   name: string;
   description: string;
   price: number;
+  currency: string;
   img_url?: string;
 }
 
@@ -19,6 +20,7 @@ export interface Product {
   id: number;
   nombre: string;
   price: number;
+  currency: string;
   description: string;
   img_url?: string;
   material: string;
@@ -93,6 +95,7 @@ export const database = {
       .single();
 
     if (error) {
+      console.error("❌ Error actualizando servicio:", error.message);
       throw new Error("Error al actualizar servicio");
     }
 
@@ -156,6 +159,7 @@ export const database = {
       .single();
 
     if (error) {
+      console.error("❌ Error actualizando producto:", error.message);
       throw new Error("Error al actualizar producto");
     }
 

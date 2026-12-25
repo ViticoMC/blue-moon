@@ -6,12 +6,15 @@ import { FadeInOnScroll, ScaleInOnScroll } from "@/components/scroll-animations"
 import { Sparkle } from "@phosphor-icons/react"
 import { getOptimizedImageUrlFromUrl } from "@/lib/cloudinary"
 import { slugFor } from "@/lib/slugify"
+import { formatPrice } from "@/lib/currency"
 
 interface Product {
   id: number;
   nombre: string;
   description: string;
   price: number;
+  priceUsd: number;
+  currency: string;
   img_url?: string;
   material: string;
 }
@@ -89,7 +92,9 @@ export default function ProductSection() {
                     {product.material}
                   </span>
                   <p className="text-sm text-zinc-400 mb-3 leading-relaxed">{product.description}</p>
-                  <div className="text-lg font-bold gradient-text">${product.price}</div>
+                  <div className="text-lg font-bold gradient-text">
+                    {formatPrice(product.priceUsd, "USD")}
+                  </div>
                 </div>
                 </div>
               </div>

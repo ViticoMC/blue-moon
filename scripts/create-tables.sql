@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS "blue-moon-services" (
   name VARCHAR(100) NOT NULL,
   descripcion TEXT,
   price DECIMAL(10,2) NOT NULL,
+  currency VARCHAR(3) NOT NULL DEFAULT 'CUP',
   img_url VARCHAR(500),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -26,6 +27,7 @@ CREATE TABLE IF NOT EXISTS "blue-moon-productos" (
   nombre VARCHAR(100) NOT NULL,
   material VARCHAR(50) NOT NULL,
   price DECIMAL(10,2) NOT NULL,
+  currency VARCHAR(3) NOT NULL DEFAULT 'CUP',
   descripcion TEXT,
   img_url VARCHAR(500),
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

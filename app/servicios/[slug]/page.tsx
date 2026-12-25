@@ -7,6 +7,8 @@ import type { Service } from "@/lib/db-vercel"
 import { slugFor, idFromSlug } from "@/lib/slugify"
 import { getOptimizedImageUrlFromUrl } from "@/lib/cloudinary"
 import { SITE_URL, SITE_NAME, PHONE_DISPLAY, waLink, waMessageForService } from "@/lib/site"
+import { formatPrice } from "@/lib/currency"
+import { toBaseCurrency } from "@/lib/exchange-rate"
 
 export const dynamic = "force-dynamic"
 
@@ -32,9 +34,11 @@ export async function generateMetadata({
   const service = await getServiceBySlug(params.slug)
   if (!service) return {}
   const title = `${service.name} - Piercing en La Habana`
+  const priceUsd = await toBaseCurrency(service.price, service.currency)
+  const displayPrice = formatPrice(priceUsd, "USD")
   const description = service.description
-    ? `${service.description.slice(0, 150)}... Precio: $${service.price}. Agenda tu cita en ${SITE_NAME}, La Habana.`
-    : `Servicio de ${service.name} en ${SITE_NAME}. Precio: $${service.price}. Perforaciones profesionales en La Habana, Cuba.`
+    ? `${service.description.slice(0, 150)}... Precio: ${displayPrice}. Agenda tu cita en ${SITE_NAME}, La Habana.`
+    : `Servicio de ${service.name} en ${SITE_NAME}. Precio: ${displayPrice}. Perforaciones profesionales en La Habana, Cuba.`
   return {
     title,
     description,
@@ -70,6 +74,7 @@ export default async function ServiceDetailPage({
   const imgUrl = service.img_url
     ? getOptimizedImageUrlFromUrl(service.img_url, { width: 800, height: 600 })
     : undefined
+  const priceUsd = await toBaseCurrency(service.price, service.currency)
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -90,8 +95,8 @@ export default async function ServiceDetailPage({
     },
     offers: {
       "@type": "Offer",
-      price: service.price,
-      priceCurrency: "CUP",
+      price: priceUsd,
+      priceCurrency: "USD",
       url: `${SITE_URL}/servicios/${params.slug}`,
     },
   }
@@ -147,7 +152,9 @@ export default async function ServiceDetailPage({
             )}
 
             <div className="flex items-center gap-4 mb-10">
-              <span className="text-4xl font-bold gradient-text">${service.price}</span>
+              <span className="text-4xl font-bold gradient-text">
+                {formatPrice(priceUsd, "USD")}
+              </span>
             </div>
 
 

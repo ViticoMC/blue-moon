@@ -29,12 +29,18 @@ import { ImageUpload } from "@/components/image-upload"
 import { CloudinaryUploadResult, deleteFromCloudinary, publicIdFromUrl } from "@/lib/cloudinary"
 import { PageHeader } from "@/components/admin/page-header"
 import { ConfirmDialog } from "@/components/admin/confirm-dialog"
+import {
+  formatPrice,
+  normalizeCurrency,
+  type CurrencyCode,
+} from "@/lib/currency"
 
 interface Product {
   id: number
   nombre: string
   description: string
   price: number
+  currency: string
   img_url?: string
   material: string
 }
@@ -56,6 +62,7 @@ export default function ProductsPage() {
     material: "",
     description: "",
     price: "",
+    currency: "USD" as CurrencyCode,
     img_url: "",
   })
 
@@ -101,6 +108,7 @@ export default function ProductsPage() {
         material: formData.material,
         description: formData.description,
         price: Number.parseFloat(formData.price),
+        currency: formData.currency,
         img_url: formData.img_url || editingProduct?.img_url || "",
       }
 
@@ -166,6 +174,7 @@ export default function ProductsPage() {
       material: "",
       description: "",
       price: "",
+      currency: "USD",
       img_url: "",
     })
     setEditingProduct(null)
@@ -178,6 +187,7 @@ export default function ProductsPage() {
       material: product.material,
       description: product.description,
       price: product.price.toString(),
+      currency: normalizeCurrency(product.currency, "CUP"),
       img_url: product.img_url || "",
     })
     setIsDialogOpen(true)
@@ -295,7 +305,7 @@ export default function ProductsPage() {
                 </div>
                 <div>
                   <Label htmlFor="price" className="text-zinc-300">
-                    Precio ($)
+                    Precio ({formData.currency})
                   </Label>
                   <Input
                     id="price"
@@ -308,6 +318,31 @@ export default function ProductsPage() {
                     required
                     className="bg-white/[0.04] border-white/10 text-white placeholder:text-zinc-600 focus-visible:ring-violet-500/50"
                   />
+                </div>
+                <div>
+                  <Label htmlFor="currency" className="text-zinc-300">
+                    Moneda
+                  </Label>
+                  <Select
+                    value={formData.currency}
+                    onValueChange={(value) =>
+                      setFormData({
+                        ...formData,
+                        currency: value as CurrencyCode,
+                      })
+                    }
+                  >
+                    <SelectTrigger
+                      id="currency"
+                      className="bg-white/[0.04] border-white/10 text-white focus-visible:ring-violet-500/50"
+                    >
+                      <SelectValue placeholder="Selecciona una moneda" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-zinc-950/95 border-white/10 text-white">
+                      <SelectItem value="USD">USD - Dólar</SelectItem>
+                      <SelectItem value="CUP">CUP - Peso cubano</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
                 <ImageUpload
                   onUploadComplete={handleImageUpload}
@@ -402,7 +437,10 @@ export default function ProductsPage() {
                 {product.description}
               </p>
               <div className="pt-3 border-t border-white/[0.06] text-lg font-bold bg-gradient-to-r from-sky-400 to-sky-300 bg-clip-text text-transparent">
-                ${product.price}
+                {formatPrice(
+                  Number(product.price),
+                  normalizeCurrency(product.currency, "CUP"),
+                )}
               </div>
             </div>
           </div>

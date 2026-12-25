@@ -7,6 +7,8 @@ import type { Product } from "@/lib/db-vercel"
 import { slugFor, idFromSlug } from "@/lib/slugify"
 import { getOptimizedImageUrlFromUrl } from "@/lib/cloudinary"
 import { SITE_URL, SITE_NAME, PHONE_DISPLAY, waLink, waMessageForProduct } from "@/lib/site"
+import { formatPrice } from "@/lib/currency"
+import { toBaseCurrency } from "@/lib/exchange-rate"
 
 export const dynamic = "force-dynamic"
 
@@ -34,9 +36,11 @@ export async function generateMetadata({
   const title = product.material
     ? `${product.nombre} ${product.material}`
     : product.nombre
+  const priceUsd = await toBaseCurrency(product.price, product.currency)
+  const displayPrice = formatPrice(priceUsd, "USD")
   const description = product.description
-    ? `${product.description.slice(0, 150)}... Precio: $${product.price}. Disponible en ${SITE_NAME}, La Habana.`
-    : `Joyería ${product.nombre}${product.material ? ` en ${product.material}` : ""} para piercing. Precio: $${product.price}. ${SITE_NAME}, La Habana.`
+    ? `${product.description.slice(0, 150)}... Precio: ${displayPrice}. Disponible en ${SITE_NAME}, La Habana.`
+    : `Joyería ${product.nombre}${product.material ? ` en ${product.material}` : ""} para piercing. Precio: ${displayPrice}. ${SITE_NAME}, La Habana.`
   return {
     title,
     description,
@@ -72,6 +76,7 @@ export default async function ProductDetailPage({
   const imgUrl = product.img_url
     ? getOptimizedImageUrlFromUrl(product.img_url, { width: 800, height: 800 })
     : undefined
+  const priceUsd = await toBaseCurrency(product.price, product.currency)
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -84,6 +89,13 @@ export default async function ProductDetailPage({
     material: product.material,
     url: `${SITE_URL}/productos/${params.slug}`,
     brand: { "@type": "Brand", name: SITE_NAME },
+    offers: {
+      "@type": "Offer",
+      price: priceUsd,
+      priceCurrency: "USD",
+      url: `${SITE_URL}/productos/${params.slug}`,
+      availability: "https://schema.org/InStock",
+    },
   }
 
   return (
@@ -149,7 +161,9 @@ export default async function ProductDetailPage({
                 </p>
               )}
 
-              <div className="text-4xl font-bold gradient-text mb-10">${product.price}</div>
+              <div className="text-4xl font-bold gradient-text mb-10">
+                {formatPrice(priceUsd, "USD")}
+              </div>
 
               <a
                 href={waLink(waMessageForProduct(product.nombre))}

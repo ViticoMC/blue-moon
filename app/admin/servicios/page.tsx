@@ -8,6 +8,13 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { PencilSimple, Trash, Plus, CheckCircle } from "@phosphor-icons/react"
 import Image from "next/image"
@@ -16,12 +23,18 @@ import { deleteFromCloudinary, publicIdFromUrl, type CloudinaryUploadResult } fr
 import { checkSession } from "@/lib/check-session"
 import { PageHeader } from "@/components/admin/page-header"
 import { ConfirmDialog } from "@/components/admin/confirm-dialog"
+import {
+  formatPrice,
+  normalizeCurrency,
+  type CurrencyCode,
+} from "@/lib/currency"
 
 interface Service {
   id: number
   name: string
   description: string
   price: number
+  currency: string
   img_url?: string
 }
 
@@ -39,6 +52,7 @@ export default function ServicesPage() {
     name: "",
     description: "",
     price: "",
+    currency: "USD" as CurrencyCode,
     img_url: "",
   })
 
@@ -97,6 +111,7 @@ export default function ServicesPage() {
         name: formData.name,
         description: formData.description,
         price: Number.parseFloat(formData.price),
+        currency: formData.currency,
         img_url: formData.img_url,
       }
 
@@ -157,6 +172,7 @@ export default function ServicesPage() {
       name: "",
       description: "",
       price: "",
+      currency: "USD",
       img_url: "",
     })
     setEditingService(null)
@@ -168,6 +184,7 @@ export default function ServicesPage() {
       name: service.name,
       description: service.description,
       price: service.price.toString(),
+      currency: normalizeCurrency(service.currency, "CUP"),
       img_url: service.img_url || "",
     })
     setIsDialogOpen(true)
@@ -211,7 +228,7 @@ export default function ServicesPage() {
                 </DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid md:grid-cols-2 gap-4">
+                <div className="grid md:grid-cols-3 gap-4">
                   <div>
                     <Label htmlFor="name" className="text-zinc-300">
                       Nombre del Servicio *
@@ -227,7 +244,7 @@ export default function ServicesPage() {
                   </div>
                   <div>
                     <Label htmlFor="price" className="text-zinc-300">
-                      Precio ($) *
+                      Precio ({formData.currency}) *
                     </Label>
                     <Input
                       id="price"
@@ -240,6 +257,31 @@ export default function ServicesPage() {
                       required
                       className="bg-white/[0.04] border-white/10 text-white placeholder:text-zinc-600 focus-visible:ring-violet-500/50"
                     />
+                  </div>
+                  <div>
+                    <Label htmlFor="currency" className="text-zinc-300">
+                      Moneda *
+                    </Label>
+                    <Select
+                      value={formData.currency}
+                      onValueChange={(value) =>
+                        setFormData({
+                          ...formData,
+                          currency: value as CurrencyCode,
+                        })
+                      }
+                    >
+                      <SelectTrigger
+                        id="currency"
+                        className="bg-white/[0.04] border-white/10 text-white focus-visible:ring-violet-500/50"
+                      >
+                        <SelectValue placeholder="Selecciona una moneda" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-zinc-950/95 border-white/10 text-white">
+                        <SelectItem value="USD">USD - Dólar</SelectItem>
+                        <SelectItem value="CUP">CUP - Peso cubano</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
@@ -345,7 +387,10 @@ export default function ServicesPage() {
               </p>
               <div className="pt-4 border-t border-white/[0.06]">
                 <div className="text-2xl font-bold bg-gradient-to-r from-violet-400 to-violet-300 bg-clip-text text-transparent">
-                  ${service.price}
+                  {formatPrice(
+                    Number(service.price),
+                    service.currency as CurrencyCode,
+                  )}
                 </div>
               </div>
             </div>

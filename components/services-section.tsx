@@ -7,12 +7,15 @@ import { FadeInOnScroll, ScaleInOnScroll } from "@/components/scroll-animations"
 import { Sparkle } from "@phosphor-icons/react"
 import { getOptimizedImageUrlFromUrl } from "@/lib/cloudinary"
 import { slugFor } from "@/lib/slugify"
+import { formatPrice } from "@/lib/currency"
 
 interface Service {
   id: number
   name: string
   description: string
   price: number
+  priceUsd: number
+  currency: string
   img_url?: string
 }
 
@@ -76,7 +79,7 @@ export default function ServicesSection() {
                   </h3>
                   <p className="text-zinc-400 mb-4 text-sm leading-relaxed">{service.description}</p>
                   <div className="text-2xl font-bold gradient-text">
-                    ${service.price}
+                    {formatPrice(service.priceUsd, "USD")}
                   </div>
                 </div>
                 </div>
